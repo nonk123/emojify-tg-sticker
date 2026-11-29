@@ -8,7 +8,6 @@ Assuming you have a Rust development environment set up, you can deploy your own
 
 ```sh
 export TELOXIDE_TOKEN=123456789 # your bot's token from BotFather
-export BOT_USERNAME=helloWorldBot # your bot's username (the one ending in `bot`)
 cargo run --release --bin emojify-tg-sticker-bot
 ```
 
