@@ -3,6 +3,9 @@ name = "emojify-tg-sticker-bot"
 version = "0.1.0"
 edition = "2024"
 
+[profile.release]
+incremental = true
+
 [dependencies]
 emojify-tg-sticker = { path = "../lib" }
 dotenvy = "0.15.7"
