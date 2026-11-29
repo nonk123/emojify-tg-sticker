@@ -1,11 +1,22 @@
 version: 2
+
+multi-ecosystem-groups:
+  sybau:
+    schedule:
+      interval: monthly
+
 updates:
+  - package-ecosystem: docker
+    directory: /
+    multi-ecosystem-group: sybau
+    patterns: ["*"]
+
+  - package-ecosystem: github-actions
+    directory: /
+    multi-ecosystem-group: sybau
+    patterns: ["*"]
+
   - package-ecosystem: cargo
     directory: /
-    schedule: { interval: weekly }
-    groups:
-      cargo:
-        patterns: ["*"]
-  # - package-ecosystem: github-actions
-  #   directory: /
-  #   schedule: { interval: weekly }
+    multi-ecosystem-group: sybau
+    patterns: ["*"]
