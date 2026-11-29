@@ -27,7 +27,7 @@ pub mod prelude {
 #[derive(BotCommands, Clone)]
 #[command(rename_rule = "lowercase")]
 pub enum Command {
-    /// Display the introduction.
+    /// Display an introduction. Same as /help.
     Start,
     /// Display the list of available commands.
     Help,
@@ -67,7 +67,7 @@ async fn main() -> BotResult {
     use dptree::case;
 
     let commands = case![State::Start]
-        .branch(case![Command::Start].endpoint(start))
+        .branch(case![Command::Start].endpoint(help))
         .branch(case![Command::Help].endpoint(help))
         .branch(case![Command::Create].endpoint(create::start))
         .branch(case![Command::Delete].endpoint(delete::start));
@@ -94,12 +94,6 @@ async fn main() -> BotResult {
         .dispatch()
         .await;
 
-    Ok(())
-}
-
-async fn start(bot: Bot, msg: Message) -> BotResult {
-    // TODO: say something useful instead.
-    bot.reply_to(&msg, "See /help to figure out what to do with me.").await?;
     Ok(())
 }
 
