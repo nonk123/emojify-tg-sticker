@@ -11,3 +11,5 @@ env_logger = "0.11.12"
 log = { version = "0.4.35", features = ["std"] }
 teloxide = { version = "0.17.0", features = ["macros"] }
 tokio = { version = "1.54.1", features = ["rt-multi-thread", "macros"] }
+emojis = "0.9.1"
+unicode-segmentation = "1.13.3"

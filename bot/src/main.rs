@@ -11,14 +11,13 @@ use teloxide::{
 
 mod bot_ext;
 mod create;
-mod delete;
 
 pub mod prelude {
     pub type DialogueFr = Dialogue<crate::State, super::InMemStorage<crate::State>>;
     pub type ErrorValue = Box<dyn std::error::Error + Send + Sync + 'static>;
     pub type BotResult<T = ()> = Result<T, ErrorValue>;
 
-    pub use teloxide::{prelude::*, utils::markdown};
+    pub use teloxide::{prelude::*, utils::markdown as md};
 
     pub(crate) use crate::bot_ext::BotExt;
     pub use crate::{Command, State};
@@ -31,10 +30,8 @@ pub enum Command {
     Start,
     /// Display the list of available commands.
     Help,
-    /// Create or overwrite an emoji pack.
+    /// Slice an image into a new pack of emojis, or overwrite an existing emoji set with a different image.
     Create,
-    /// Nuke one of the created emoji packs.
-    Delete,
     /// Cancel the ongoing operation (if any).
     Cancel,
 }
@@ -51,7 +48,6 @@ pub enum State {
         pack_id: String,
         emoji: String,
     },
-    DeleteReceivePackName,
 }
 
 #[tokio::main]
@@ -69,8 +65,7 @@ async fn main() -> BotResult {
     let commands = case![State::Start]
         .branch(case![Command::Start].endpoint(help))
         .branch(case![Command::Help].endpoint(help))
-        .branch(case![Command::Create].endpoint(create::start))
-        .branch(case![Command::Delete].endpoint(delete::start));
+        .branch(case![Command::Create].endpoint(create::start));
 
     let command_handler = teloxide::filter_command::<Command, _>()
         .branch(commands)
@@ -79,14 +74,14 @@ async fn main() -> BotResult {
     let state_map = dptree::entry()
         .branch(case![State::CreateReceivePackId].endpoint(create::receive_pack_id))
         .branch(case![State::CreateReceiveEmoji { pack_id }].endpoint(create::receive_emoji))
-        .branch(case![State::CreateReceivePicture { pack_id, emoji }].endpoint(create::receive_picture))
-        .branch(case![State::DeleteReceivePackName].endpoint(delete::receive_pack_name));
+        .branch(case![State::CreateReceivePicture { pack_id, emoji }].endpoint(create::receive_picture));
 
     let message_handler = Update::filter_message().branch(command_handler).branch(state_map).endpoint(invalid_state);
 
     let dialogue_handler = dialogue::enter::<Update, InMemStorage<State>, State, _>().branch(message_handler);
 
     let storage = InMemStorage::<State>::new();
+
     Dispatcher::builder(bot.clone(), dialogue_handler)
         .dependencies(dptree::deps![storage])
         .enable_ctrlc_handler()
@@ -111,11 +106,4 @@ async fn cancel(bot: Bot, diag: DialogueFr, msg: Message) -> BotResult {
 async fn invalid_state(bot: Bot, msg: Message) -> BotResult {
     bot.reply_to(&msg, "???").await?;
     Ok(())
-}
-
-pub fn bot_username() -> String {
-    std::env::var("BOT_USERNAME").unwrap_or_else(|_| {
-        error!("BOT_USERNAME unspecified; falling back to a garbage value");
-        String::from("helloWorldBot")
-    })
 }

@@ -4,7 +4,7 @@ use image::{GenericImageView, ImageError, Rgba, RgbaImage, imageops};
 
 pub use image;
 
-pub const EMOJI_TILE_SIZE: u32 = 100;
+pub const EMOJI_DIMENSIONS: u32 = 100;
 
 #[derive(Debug)]
 pub enum EmojifyError {
@@ -63,12 +63,14 @@ pub fn transform(
             let emoji = image
                 .try_view(col * tile_size, row * tile_size, tile_size, tile_size)?
                 .to_image();
+
             let emoji = imageops::resize(
                 &emoji,
-                EMOJI_TILE_SIZE,
-                EMOJI_TILE_SIZE,
+                EMOJI_DIMENSIONS,
+                EMOJI_DIMENSIONS,
                 imageops::FilterType::Triangle,
             );
+
             emojis.push(emoji);
         }
     }
@@ -80,9 +82,11 @@ pub fn transform(
                 break 'search;
             }
         }
+
         for _ in 0..cols {
             emojis.remove(((rows - 1) * cols) as usize);
         }
+
         rows -= 1;
     }
 
