@@ -1,4 +1,4 @@
-FROM rust:1.100-trixie AS builder
+FROM rust:1.101-trixie AS builder
 
 WORKDIR /app
 
